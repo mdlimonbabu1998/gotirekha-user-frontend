@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, Info, MapPin, Truck, User, X } from "lucide-react";
+import { Info, MapPin, Truck, X } from "lucide-react";
 import { useState } from "react";
 
 export default function Dashboard() {
@@ -101,34 +101,9 @@ export default function Dashboard() {
 
   return (
     <div className="flex-1 p-6 bg-gray-50 overflow-y-auto h-full w-full space-y-6">
-      {/* Top Bar / Header */}
-      <div className="flex items-center justify-between pb-2">
+      {/* Dashboard Heading */}
+      <div className="pb-2">
         <h1 className="text-xl font-bold text-gray-800">Dashboard View</h1>
-
-        {/* User Info & Notification Header */}
-        <div className="flex items-center gap-6">
-          <div className="relative cursor-pointer">
-            <div className="p-2 text-gray-500 hover:text-gray-700 transition-all">
-              <Bell size={20} />
-            </div>
-            <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
-              24
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5 cursor-pointer">
-            <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-gray-600">
-              <User size={18} />
-            </div>
-            <div className="text-left hidden sm:block">
-              <div className="text-xs font-bold text-gray-800 leading-tight">
-                Md. Limon Babu
-              </div>
-              <div className="text-[10px] text-gray-400">personal account</div>
-            </div>
-            <ChevronDown size={14} className="text-gray-400 ml-1" />
-          </div>
-        </div>
       </div>
 
       {/* Clickable Metrics Cards Grid */}

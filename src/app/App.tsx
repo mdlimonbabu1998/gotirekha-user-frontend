@@ -18,12 +18,12 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("dashboard");
 
   return (
-    <div className="vts-app-wrapper flex h-screen w-screen overflow-hidden bg-gray-50">
-      {/* Sidebar Navigation */}
+    <div className="vts-app-wrapper flex h-screen w-screen flex-col overflow-hidden bg-gray-50">
+      {/* Top Navigation */}
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {/* Main Content Area */}
-      <main className="flex-1 h-full min-h-0 overflow-y-auto flex flex-col">
+      <main className="flex-1 w-full min-h-0 min-w-0 overflow-y-auto flex flex-col">
         {/* Dashboard View */}
         {activeTab === "dashboard" && <Dashboard />}
 

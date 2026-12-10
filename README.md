@@ -1,15 +1,38 @@
-# Gotirekha User Frontend
+# Bahan Tracker
 
 A React and TypeScript fleet-management interface for viewing vehicle activity and managing fleet operations.
 
 ## Features
 
 - Fleet dashboard and live vehicle map
+- Responsive top navigation with the Bahan Tracker logo and company branding
+- VMS menu for alarms, geofences, vehicles, users, and fleet administration
+- Top-bar notifications shortcut beside the Profile menu
+- Profile menu with access to the profile and settings views
+- Responsive live-map vehicle list docked on the left side of the map
+- Compact selected-vehicle details displayed beside the map's vehicle list, only after selecting a vehicle
+- History playback uses the same responsive map layout and compact toolbar; its playback panel appears after a device or map point is selected
+- Fleet reports include vehicle/date filters, summary metrics, trip details, and stop logs
 - Trip history and playback
 - Reports and alarm history/settings
 - Geofence management
 - Vehicle and sub-user lists
 - Vehicle documents, maintenance, expenses, and fuel management
+
+## Recent UI updates
+
+- Replaced the left-side application navigation with a responsive top navigation bar.
+- Moved Alarms and Geofences under the VMS menu.
+- Added a right-aligned Profile menu and moved Settings under its dropdown.
+- Removed the profile and notification controls from the dashboard header and placed Notifications immediately left of Profile in the top bar.
+- Positioned the responsive live-map vehicle list on the left side of the map.
+- Narrowed the map's vehicle list and added a compact, dismissible vehicle details bar to its right.
+- Made the vehicle details bar appear only after selection and added collapse and close controls.
+- Reduced the map toolbar button, icon, and spacing sizes to keep it compact.
+- Matched the History map's responsive left panel and compact toolbar to Live Track while retaining history playback.
+- Hid the History playback panel until a device or map point is selected, and positioned the compact controls beside the filter panel.
+- Removed the Reports hero section and compacted the report builder while keeping Excel/PDF exports there; the five summary metrics remain in one row.
+- Applied the Bahan Tracker logo and company name across the app and updated the browser title and project metadata.
 
 The interface currently uses sample data. Backend/API integration is not configured, so changes made in the UI are not persisted to a server.
 

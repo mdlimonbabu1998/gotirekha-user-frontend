@@ -1,5 +1,6 @@
 import L from "leaflet";
 import {
+  ChevronLeft,
   ChevronDown,
   ChevronDown as ChevronDownIcon,
   ChevronUp,
@@ -11,6 +12,7 @@ import {
   RotateCcw,
   Search,
   TrafficCone,
+  X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -42,6 +44,8 @@ export default function History() {
   const [selectedDevice, setSelectedDevice] = useState("CHATTO-METRO-K-45");
   const [vehicleDropdownOpen, setVehicleDropdownOpen] = useState(false);
   const [vehicleSearch, setVehicleSearch] = useState("");
+  const [isVehicleSelected, setIsVehicleSelected] = useState(false);
+  const [isHistoryPanelOpen, setIsHistoryPanelOpen] = useState(true);
 
   const [fromDate, setFromDate] = useState("2026-11-03 09:00");
   const [toDate, setToDate] = useState("2026-11-03 18:59");
@@ -51,7 +55,7 @@ export default function History() {
   const [showInvalidCoords, setShowInvalidCoords] = useState(true);
 
   const [activeTab, setActiveTab] = useState("Speed");
-  const [isGraphVisible, setIsGraphVisible] = useState(true);
+  const [isGraphVisible, setIsGraphVisible] = useState(false);
 
   // Playback & Scrubber Slider States
   const [isPlaying, setIsPlaying] = useState(false);
@@ -155,6 +159,21 @@ export default function History() {
     }
   };
 
+  const selectDevice = (name) => {
+    setSelectedDevice(name);
+    setIsVehicleSelected(true);
+    setVehicleDropdownOpen(false);
+    setVehicleSearch("");
+    if (window.innerWidth < 640) setIsHistoryPanelOpen(false);
+  };
+
+  const selectHistoryPoint = (index) => {
+    setIsPlaying(false);
+    setCurrentIndex(index);
+    setIsVehicleSelected(true);
+    if (window.innerWidth < 640) setIsHistoryPanelOpen(false);
+  };
+
   return (
     <div
       ref={mapContainerRef}
@@ -162,15 +181,35 @@ export default function History() {
     >
       <div className="relative flex-1 w-full h-full">
         {/* 1. LEFT HISTORY FILTER PANEL */}
-        <div className="absolute top-4 left-4 z-[1000] w-80 bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden max-h-[92vh] flex flex-col">
-          <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 shrink-0">
-            <div className="flex items-center space-x-2">
-              <RotateCcw size={18} className="text-gray-500" />
-              <h2 className="font-bold text-gray-800 text-base">History</h2>
-            </div>
+        <div
+          className={`absolute top-3 bottom-3 left-3 z-[1000] flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/90 shadow-xl backdrop-blur-md ${
+            isHistoryPanelOpen
+              ? "w-56 max-w-[calc(100%_-_4.5rem)] sm:w-64 lg:w-72"
+              : "w-12"
+          }`}
+        >
+          <div className="flex shrink-0 items-center border-b border-gray-100 bg-gray-50/50 p-3">
+            <button
+              onClick={() => setIsHistoryPanelOpen(!isHistoryPanelOpen)}
+              aria-label={
+                isHistoryPanelOpen ? "Collapse history filters" : "Expand history filters"
+              }
+              aria-expanded={isHistoryPanelOpen}
+              className="flex items-center gap-2 rounded-lg p-1.5 text-gray-600 transition-colors hover:bg-gray-100"
+            >
+              <ChevronLeft
+                size={18}
+                className={`transition-transform ${isHistoryPanelOpen ? "" : "rotate-180"}`}
+              />
+              {isHistoryPanelOpen && <RotateCcw size={17} className="text-gray-500" />}
+              {isHistoryPanelOpen && (
+                <h2 className="font-bold text-gray-800 text-sm">History</h2>
+              )}
+            </button>
           </div>
 
-          <div className="p-4 space-y-4 text-xs overflow-y-auto flex-1">
+          {isHistoryPanelOpen && (
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-xs">
             <div className="relative">
               <label className="block text-gray-500 font-medium mb-1">
                 Device
@@ -203,11 +242,7 @@ export default function History() {
                     {filteredVehicles.map((v) => (
                       <div
                         key={v.id}
-                        onClick={() => {
-                          setSelectedDevice(v.name);
-                          setVehicleDropdownOpen(false);
-                          setVehicleSearch("");
-                        }}
+                        onClick={() => selectDevice(v.name)}
                         className={`px-2 py-1.5 rounded cursor-pointer hover:bg-cyan-50 font-medium text-gray-700 ${selectedDevice === v.name ? "bg-cyan-100 text-cyan-800 font-bold" : ""}`}
                       >
                         {v.name}
@@ -300,7 +335,13 @@ export default function History() {
             </div>
 
             <div className="flex items-center space-x-2 pt-1">
-              <button className="flex-1 bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-2.5 rounded-lg shadow-sm transition-all text-center">
+              <button
+                onClick={() => {
+                  setIsVehicleSelected(true);
+                  if (window.innerWidth < 640) setIsHistoryPanelOpen(false);
+                }}
+                className="flex-1 bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-2.5 rounded-lg shadow-sm transition-all text-center"
+              >
                 Show history
               </button>
               <button
@@ -311,16 +352,17 @@ export default function History() {
               </button>
             </div>
           </div>
+          )}
         </div>
 
         {/* 2. RIGHT-SIDE MAP TOOLS (Fullscreen, Layer, and Traffic Signal Tool) */}
-        <div className="absolute top-4 right-4 z-[1000] flex flex-col space-y-2 bg-white rounded-xl shadow-xl border border-gray-200 p-1.5">
+        <div className="absolute top-4 right-4 z-[1000] flex max-h-[calc(100%_-_1.5rem)] flex-col gap-0.5 overflow-y-auto rounded-xl border border-slate-200 bg-white/90 p-1 shadow-xl backdrop-blur-md">
           <button
             onClick={toggleFullscreen}
-            className="p-2 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors"
+            className="rounded-lg p-1.5 text-gray-600 transition-colors hover:bg-gray-100"
             title="Toggle Fullscreen"
           >
-            <Maximize size={18} />
+            <Maximize size={16} />
           </button>
           <button
             onClick={() =>
@@ -328,17 +370,17 @@ export default function History() {
                 prev === "streets" ? "satellite" : "streets",
               )
             }
-            className="p-2 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors"
+            className="rounded-lg p-1.5 text-gray-600 transition-colors hover:bg-gray-100"
             title="Map Layer"
           >
-            <Layers size={18} />
+            <Layers size={16} />
           </button>
           <button
             onClick={() => setShowTraffic(!showTraffic)}
-            className={`p-2 rounded-lg transition-colors ${showTraffic ? "bg-cyan-100 text-cyan-600" : "hover:bg-gray-100 text-gray-600"}`}
+            className={`rounded-lg p-1.5 transition-colors ${showTraffic ? "bg-cyan-100 text-cyan-600" : "text-gray-600 hover:bg-gray-100"}`}
             title="Traffic Signal / Layer"
           >
-            <TrafficCone size={18} />
+            <TrafficCone size={16} />
           </button>
         </div>
 
@@ -374,10 +416,7 @@ export default function History() {
               key={idx}
               position={[pt.lat, pt.lng]}
               eventHandlers={{
-                click: () => {
-                  setIsPlaying(false);
-                  setCurrentIndex(idx);
-                },
+                click: () => selectHistoryPoint(idx),
               }}
             >
               <Popup className="custom-popup" maxWidth={320}>
@@ -420,14 +459,21 @@ export default function History() {
         </MapContainer>
       </div>
 
-      {/* 4. BOTTOM BAR */}
-      <div className="bg-white border-t border-gray-200 z-[1000] shadow-2xl flex flex-col shrink-0 transition-all">
-        <div className="flex flex-wrap items-center justify-between px-6 py-2 border-b border-gray-100 bg-gray-50 gap-2">
+      {/* 4. HISTORY PLAYBACK PANEL */}
+      {isVehicleSelected && (
+      <div
+        className={`absolute bottom-3 z-[1000] flex max-h-[45vh] flex-col overflow-y-auto rounded-2xl border border-gray-200 bg-white/95 shadow-xl backdrop-blur-md transition-all duration-300 ${
+          isHistoryPanelOpen
+            ? "left-3 right-3 sm:left-[calc(16rem_+_1.5rem)] lg:left-[calc(18rem_+_1.5rem)]"
+            : "left-16 right-3"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/90 px-3 py-2">
           {/* LEFT CONTROLS */}
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsGraphVisible(!isGraphVisible)}
-              className="flex items-center space-x-1 text-xs font-bold text-cyan-600 hover:text-cyan-700 bg-white border border-gray-200 px-2.5 py-1.5 rounded shadow-sm transition-all"
+              className="flex items-center space-x-1 text-xs font-bold text-cyan-600 hover:text-cyan-700 bg-white border border-gray-200 px-2 py-1 rounded-lg shadow-sm transition-all"
             >
               <span>{isGraphVisible ? "Hide Graph" : "Show Graph"}</span>
               {isGraphVisible ? (
@@ -437,7 +483,7 @@ export default function History() {
               )}
             </button>
 
-            <div className="flex items-center space-x-1 bg-white border border-gray-200 px-2 py-1 rounded-lg">
+            <div className="flex items-center space-x-1 bg-white border border-gray-200 px-1.5 py-1 rounded-lg">
               <span className="text-[10px] font-bold text-gray-400 mr-1">
                 Speed:
               </span>
@@ -445,7 +491,7 @@ export default function History() {
                 <button
                   key={spd}
                   onClick={() => setPlaybackSpeed(spd)}
-                  className={`px-2 py-0.5 text-xs font-bold rounded transition-all ${
+                  className={`px-1.5 py-0.5 text-[10px] font-bold rounded transition-all ${
                     playbackSpeed === spd
                       ? "bg-cyan-500 text-white shadow-sm"
                       : "text-gray-600 hover:bg-gray-100"
@@ -462,7 +508,7 @@ export default function History() {
                   setCurrentIndex(0);
                 setIsPlaying(!isPlaying);
               }}
-              className="flex items-center space-x-1.5 bg-cyan-500 hover:bg-cyan-600 text-white px-3.5 py-1.5 rounded text-xs font-bold shadow transition-all"
+              className="flex items-center space-x-1.5 bg-cyan-500 hover:bg-cyan-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow transition-all"
             >
               {isPlaying ? <Pause size={14} /> : <Play size={14} />}
               <span>{isPlaying ? "Pause" : "Play History"}</span>
@@ -470,7 +516,7 @@ export default function History() {
           </div>
 
           {/* TIMELINE RANGE SLIDER */}
-          <div className="flex-1 max-w-md mx-4 flex flex-col justify-center">
+          <div className="mx-1 flex min-w-[120px] flex-1 flex-col justify-center sm:mx-2">
             <div className="relative flex items-center">
               <input
                 type="range"
@@ -488,7 +534,7 @@ export default function History() {
           </div>
 
           {/* HISTORY SUMMARY CARD AT BOTTOM RIGHT */}
-          <div className="flex items-center space-x-4 bg-gray-50 border border-gray-200 px-3 py-1 rounded-lg text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-white border border-gray-200 px-2 py-1 rounded-lg text-[10px]">
             <div>
               <span className="text-gray-400 text-[9px] block">
                 Route length
@@ -512,6 +558,17 @@ export default function History() {
               </span>
             </div>
           </div>
+          <button
+            onClick={() => {
+              setIsVehicleSelected(false);
+              setIsPlaying(false);
+            }}
+            aria-label="Close history playback panel"
+            title="Close history playback panel"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
+          >
+            <X size={15} />
+          </button>
         </div>
 
         {/* GRAPH PANEL */}
@@ -571,6 +628,7 @@ export default function History() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
