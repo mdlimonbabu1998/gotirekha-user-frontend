@@ -1,10 +1,15 @@
 import {
   Calendar,
+  Clock3,
   Download,
   FileSpreadsheet,
   FileText,
+  Gauge,
+  Route,
   Search,
+  Timer,
   Truck,
+  Zap,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -38,7 +43,9 @@ export default function ReportsModule() {
         totalDuration: "4 hrs 12 mins",
         maxSpeed: "68 KM/H",
         idleTime: "35 mins",
-        engineOnCount: "6 Times",
+        engineOnCount: "6 starts",
+        periodStart: startDate,
+        periodEnd: endDate,
         trips: [
           {
             id: 1,
@@ -109,62 +116,86 @@ export default function ReportsModule() {
     }, 600);
   };
 
-  return (
-    <div className="flex flex-col h-full w-full bg-gray-50 overflow-y-auto font-sans p-8 space-y-6">
-      {/* Header & Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <div>
-          <h1 className="text-xl font-bold text-gray-800 flex items-center space-x-2">
-            <FileText className="text-blue-600" size={24} />
-            <span>Advanced Fleet Reports Module</span>
-          </h1>
-          <p className="text-xs text-gray-500 mt-1">
-            Generate granular travel distance, trip logs, route-with-stops, and
-            engine status analytics.
-          </p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <button
-            disabled={!reportData}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
-              reportData
-                ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
-                : "bg-gray-100 text-gray-400 cursor-not-allowed"
-            }`}
-          >
-            <FileSpreadsheet size={16} />
-            <span>Export Excel</span>
-          </button>
-          <button
-            disabled={!reportData}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
-              reportData
-                ? "bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
-                : "bg-gray-100 text-gray-400 cursor-not-allowed"
-            }`}
-          >
-            <Download size={16} />
-            <span>Export PDF</span>
-          </button>
-        </div>
-      </div>
+  const summaryMetrics = reportData
+    ? [
+        {
+          label: "Distance",
+          value: reportData.totalDistance,
+          icon: Route,
+          color: "text-blue-600 bg-blue-50",
+        },
+        {
+          label: "Trip duration",
+          value: reportData.totalDuration,
+          icon: Clock3,
+          color: "text-emerald-600 bg-emerald-50",
+        },
+        {
+          label: "Top speed",
+          value: reportData.maxSpeed,
+          icon: Gauge,
+          color: "text-amber-600 bg-amber-50",
+        },
+        {
+          label: "Idle time",
+          value: reportData.idleTime,
+          icon: Timer,
+          color: "text-purple-600 bg-purple-50",
+        },
+        {
+          label: "Engine status",
+          value: reportData.engineOnCount,
+          icon: Zap,
+          color: "text-rose-600 bg-rose-50",
+        },
+      ]
+    : [];
 
+  return (
+    <div className="flex h-full w-full flex-col gap-4 overflow-y-auto bg-slate-50 p-4 font-sans sm:p-6">
       {/* Filter Configuration Panel */}
-      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+      <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-900">Build a report</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              disabled={!reportData}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px] font-semibold transition-all ${
+                reportData
+                  ? "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700"
+                  : "cursor-not-allowed bg-gray-100 text-gray-400"
+              }`}
+            >
+              <FileSpreadsheet size={13} />
+              <span>Export Excel</span>
+            </button>
+            <button
+              disabled={!reportData}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px] font-semibold transition-all ${
+                reportData
+                  ? "bg-blue-600 text-white shadow-sm hover:bg-blue-700"
+                  : "cursor-not-allowed bg-gray-100 text-gray-400"
+              }`}
+            >
+              <Download size={13} />
+              <span>Export PDF</span>
+            </button>
+          </div>
+        </div>
         <form
           onSubmit={handleGenerateReport}
-          className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
+          className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 xl:grid-cols-5"
         >
           {/* Vehicle Select */}
-          <div className="flex flex-col space-y-1.5">
-            <label className="text-xs font-bold text-gray-500 flex items-center space-x-1">
-              <Truck size={14} className="text-blue-600" />
-              <span>SELECT VEHICLE</span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <Truck size={13} className="text-blue-600" />
+              <span>Vehicle</span>
             </label>
             <select
               value={selectedVehicle}
               onChange={(e) => setSelectedVehicle(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
             >
               {vehicles.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -175,15 +206,15 @@ export default function ReportsModule() {
           </div>
 
           {/* Report Type */}
-          <div className="flex flex-col space-y-1.5">
-            <label className="text-xs font-bold text-gray-500 flex items-center space-x-1">
-              <FileText size={14} className="text-blue-600" />
-              <span>REPORT TYPE</span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <FileText size={13} className="text-blue-600" />
+              <span>Report type</span>
             </label>
             <select
               value={reportType}
               onChange={(e) => setReportType(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
             >
               <option value="trip">Trip & Route Summary</option>
               <option value="distance">Travel Distance Report</option>
@@ -191,20 +222,32 @@ export default function ReportsModule() {
             </select>
           </div>
 
-          {/* Date Ranges */}
-          <div className="flex flex-col space-y-1.5">
-            <label className="text-xs font-bold text-gray-500 flex items-center space-x-1">
-              <Calendar size={14} className="text-blue-600" />
-              <span>START & END DATES</span>
+          {/* Start Date */}
+          <div className="flex min-w-0 flex-col gap-1">
+            <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <Calendar size={13} className="text-blue-600" />
+              <span>From</span>
             </label>
-            <div className="flex items-center space-x-2">
-              <input
-                type="datetime-local"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-2 py-2 text-xs bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              />
-            </div>
+            <input
+              type="datetime-local"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {/* End Date */}
+          <div className="flex min-w-0 flex-col gap-1">
+            <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <Calendar size={13} className="text-blue-600" />
+              <span>To</span>
+            </label>
+            <input
+              type="datetime-local"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+            />
           </div>
 
           {/* Submit Button */}
@@ -212,7 +255,7 @@ export default function ReportsModule() {
             <button
               type="submit"
               disabled={isGenerating}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center space-x-2 transition-all shadow-sm"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-70"
             >
               {isGenerating ? (
                 <span className="animate-pulse">Generating...</span>
@@ -225,66 +268,63 @@ export default function ReportsModule() {
             </button>
           </div>
         </form>
-      </div>
+      </section>
 
       {/* Report Results Section */}
       {reportData ? (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Summary Metric Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <span className="text-[11px] font-bold text-gray-400 uppercase">
-                Total Distance
-              </span>
-              <p className="text-2xl font-black text-blue-600 mt-1">
-                {reportData.totalDistance}
-              </p>
-            </div>
-            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <span className="text-[11px] font-bold text-gray-400 uppercase">
-                Trip Duration
-              </span>
-              <p className="text-2xl font-black text-emerald-600 mt-1">
-                {reportData.totalDuration}
-              </p>
-            </div>
-            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <span className="text-[11px] font-bold text-gray-400 uppercase">
-                Max Speed Recorded
-              </span>
-              <p className="text-2xl font-black text-amber-500 mt-1">
-                {reportData.maxSpeed}
-              </p>
-            </div>
-            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <span className="text-[11px] font-bold text-gray-400 uppercase">
-                Engine Idle Time
-              </span>
-              <p className="text-2xl font-black text-purple-600 mt-1">
-                {reportData.idleTime}
-              </p>
+          <div className="overflow-x-auto">
+            <div className="grid min-w-[700px] grid-cols-5 gap-2">
+            {summaryMetrics.map((metric) => {
+              const Icon = metric.icon;
+              const [textColor, backgroundColor] = metric.color.split(" ");
+
+              return (
+                <article
+                  key={metric.label}
+                  className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      {metric.label}
+                    </span>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${textColor} ${backgroundColor}`}
+                    >
+                      <Icon size={15} />
+                    </span>
+                  </div>
+                  <p className="mt-2 text-lg font-bold tracking-tight text-slate-900">
+                    {metric.value}
+                  </p>
+                </article>
+              );
+            })}
             </div>
           </div>
 
           {/* Detailed Trip Table */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-col justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
               <div>
-                <h3 className="font-bold text-gray-800 text-sm">
-                  Trip Details & Route Segments
+                <h3 className="text-sm font-bold text-slate-900">
+                  Trip activity
                 </h3>
-                <p className="text-xs text-gray-400">
-                  {reportData.vehicleName} • Generated at{" "}
-                  {reportData.generatedAt}
+                <p className="mt-1 text-xs text-slate-500">
+                  {reportData.vehicleName} ·{" "}
+                  {reportData.periodStart.replace("T", " ")} to{" "}
+                  {reportData.periodEnd.replace("T", " ")}
                 </p>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100">
-                {reportData.trips.length} Trips Recorded
+              <span className="w-fit rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-blue-700">
+                {reportData.trips.length} trips · Generated{" "}
+                {reportData.generatedAt}
               </span>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full min-w-[860px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-bold text-gray-500 uppercase">
                     <th className="px-6 py-3">#</th>
@@ -330,41 +370,40 @@ export default function ReportsModule() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
 
           {/* Stops & Idle Locations Summary */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
-              <h3 className="font-bold text-gray-800 text-sm">
-                Stops & Parking Log
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">
+              <h3 className="text-sm font-bold text-slate-900">
+                Stops & parking
               </h3>
-              <p className="text-xs text-gray-400">
-                Locations where the vehicle stopped or idled for more than 5
-                minutes
+              <p className="mt-1 text-xs text-slate-500">
+                Locations where the vehicle stopped or idled during this period.
               </p>
             </div>
 
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-slate-100">
               {reportData.stops.map((stop, idx) => (
                 <div
                   key={idx}
-                  className="px-6 py-4 flex items-center justify-between text-xs hover:bg-gray-50 transition-colors"
+                  className="flex flex-col justify-between gap-3 px-5 py-4 text-xs transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:px-6"
                 >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 font-bold text-blue-600">
                       {idx + 1}
                     </div>
-                    <div>
-                      <p className="font-bold text-gray-800 text-sm">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-slate-800">
                         {stop.location}
                       </p>
-                      <p className="text-gray-400 mt-0.5">
+                      <p className="mt-0.5 text-slate-400">
                         Arrival: {stop.arrival} | Departure: {stop.departure}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-4">
-                    <span className="font-bold text-gray-700">
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                    <span className="font-semibold text-slate-600">
                       Duration: {stop.duration}
                     </span>
                     <span
@@ -376,20 +415,20 @@ export default function ReportsModule() {
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 p-16 text-center space-y-3 shadow-sm">
-          <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto">
-            <FileText size={24} />
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center shadow-sm sm:py-16">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+            <FileText size={22} />
           </div>
-          <h3 className="font-bold text-gray-800 text-base">
-            No Report Generated Yet
+          <h3 className="mt-4 text-base font-bold text-slate-900">
+            Ready to build your report?
           </h3>
-          <p className="text-xs text-gray-400 max-w-md mx-auto">
-            Select a target vehicle, specify your desired date range, and click
-            **Run Report** above to compile travel distances, trip logs, and
-            engine status analytics.
+          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+            Select a vehicle and reporting period, then choose{" "}
+            <strong className="font-semibold text-slate-700">Run Report</strong>{" "}
+            to view trip activity and fleet insights.
           </p>
         </div>
       )}

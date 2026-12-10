@@ -24,6 +24,7 @@ import {
   Type,
   Video,
   Wrench,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -142,7 +143,7 @@ function RulerClickHandler({
 export default function LiveMap() {
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedVehicleId, setSelectedVehicleId] = useState("2");
+  const [selectedVehicleId, setSelectedVehicleId] = useState(null);
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [isBottomPanelOpen, setIsBottomPanelOpen] = useState(true);
   const [currentZoom, setCurrentZoom] = useState(13);
@@ -221,7 +222,12 @@ export default function LiveMap() {
   ]);
 
   const selectedVehicle =
-    vehicles.find((v) => v.id === selectedVehicleId) || vehicles[0];
+    vehicles.find((v) => v.id === selectedVehicleId) || null;
+  const selectVehicle = (id) => {
+    setSelectedVehicleId(id);
+    setIsBottomPanelOpen(true);
+    if (window.innerWidth < 640) setIsLeftPanelOpen(false);
+  };
 
   // Select All logic
   const allSelected = vehicles.length > 0 && vehicles.every((v) => v.checked);
@@ -482,7 +488,7 @@ export default function LiveMap() {
                     position={[vehicle.lat, vehicle.lng]}
                     icon={customIcon}
                     eventHandlers={{
-                      click: () => setSelectedVehicleId(vehicle.id),
+                      click: () => selectVehicle(vehicle.id),
                     }}
                   />
                 );
@@ -491,14 +497,16 @@ export default function LiveMap() {
         </MapContainer>
 
         {/* =================================================== */}
-        {/* 2. TOP-LEFT FLOATING OBJECTS / VEHICLES PANEL       */}
+        {/* 2. LEFT-SIDE FLOATING OBJECTS / VEHICLES PANEL     */}
         {/* =================================================== */}
         <div
-          className={`absolute top-4 left-4 z-10 transition-all duration-300 ${
-            isLeftPanelOpen ? "w-80 sm:w-96" : "w-12"
+          className={`absolute top-3 bottom-3 left-3 z-10 transition-all duration-300 ${
+            isLeftPanelOpen
+              ? "w-56 sm:w-64 lg:w-72 max-w-[calc(100%_-_4.5rem)]"
+              : "w-12"
           }`}
         >
-          <div className="relative bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/80">
+          <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/80">
             {/* Panel Header */}
             <div className="p-3 bg-slate-50/80 border-b border-slate-200/60 flex items-center justify-between rounded-t-2xl">
               <button
@@ -549,8 +557,8 @@ export default function LiveMap() {
             {isLeftPanelOpen && (
               <>
                 {/* Search & Select All Bar */}
-                <div className="p-3 border-b border-slate-100 bg-slate-50/50 flex flex-col gap-2.5">
-                  <div className="relative">
+                <div className="p-3 border-b border-slate-100 bg-slate-50/50 flex flex-col items-center gap-2.5">
+                  <div className="relative w-full max-w-md">
                     <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
                     <input
                       type="text"
@@ -561,8 +569,8 @@ export default function LiveMap() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between px-1 text-xs text-slate-600">
-                    <label className="flex items-center gap-2 cursor-pointer font-medium">
+                  <div className="flex flex-col items-center justify-center gap-1 px-1 text-center text-xs text-slate-600">
+                    <label className="flex items-center justify-center gap-2 cursor-pointer font-medium">
                       <input
                         type="checkbox"
                         checked={allSelected}
@@ -596,7 +604,7 @@ export default function LiveMap() {
                 </div>
 
                 {/* Vehicle List Items */}
-                <div className="p-2 max-h-[50vh] overflow-y-auto space-y-2">
+                <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
                   {filteredVehicles.map((vehicle) => {
                     const getEngineStatus = (v) => {
                       if (v.status === "offline")
@@ -623,14 +631,14 @@ export default function LiveMap() {
                     return (
                       <div
                         key={vehicle.id}
-                        onClick={() => setSelectedVehicleId(vehicle.id)}
-                        className={`relative flex items-center justify-between p-3 pr-4 rounded-xl cursor-pointer transition-all border ${
+                        onClick={() => selectVehicle(vehicle.id)}
+                        className={`relative flex w-full min-w-0 flex-col items-start gap-2 rounded-xl border p-3 pr-4 text-left cursor-pointer transition-all sm:flex-row sm:items-center sm:justify-between ${
                           vehicle.id === selectedVehicleId
                             ? "bg-sky-50/80 border-sky-300 shadow-sm"
                             : "bg-white/60 hover:bg-white border-slate-100"
                         }`}
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
                           <input
                             type="checkbox"
                             checked={vehicle.checked}
@@ -638,17 +646,17 @@ export default function LiveMap() {
                             onClick={(e) => e.stopPropagation()}
                             className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 cursor-pointer"
                           />
-                          <div>
-                            <div className="font-semibold text-slate-800 text-sm">
+                          <div className="min-w-0">
+                          <div className="truncate font-semibold text-slate-800 text-sm">
                               {vehicle.name}
                             </div>
-                            <div className="text-slate-400 text-[11px]">
+                          <div className="truncate text-slate-400 text-[11px]">
                               {vehicle.lastUpdate}
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex w-full shrink-0 items-center justify-end gap-2.5 sm:w-auto">
                           <div
                             className={`p-1.5 rounded-lg border flex items-center justify-center ${engine.bg} ${engine.text}`}
                             title={`Engine Status: ${engine.label}`}
@@ -673,7 +681,14 @@ export default function LiveMap() {
                                 setActiveMenuId(
                                   activeMenuId?.id === vehicle.id
                                     ? null
-                                    : { id: vehicle.id, top: rect.top },
+                                    : {
+                                        id: vehicle.id,
+                                        top: rect.top,
+                                        left: Math.min(
+                                          rect.left,
+                                          window.innerWidth - 220,
+                                        ),
+                                      },
                                 );
                               }}
                               className="p-1 hover:bg-slate-200/60 rounded-lg text-slate-500 transition-colors"
@@ -686,8 +701,9 @@ export default function LiveMap() {
                               <div
                                 style={{
                                   top: `${Math.min(activeMenuId.top, window.innerHeight - 400)}px`,
+                                  left: `${activeMenuId.left}px`,
                                 }}
-                                className="fixed left-[370px] w-52 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-slate-200/90 py-2 z-[99999] text-xs text-slate-700 animate-in fade-in zoom-in-95 duration-100"
+                                className="fixed w-52 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-slate-200/90 py-2 z-[99999] text-xs text-slate-700 animate-in fade-in zoom-in-95 duration-100"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <div className="px-4 py-2 hover:bg-sky-50 hover:text-sky-600 flex items-center gap-2.5 cursor-pointer transition-colors">
@@ -747,190 +763,215 @@ export default function LiveMap() {
         {/* =================================================== */}
         {/* 3. RIGHT-SIDE FLOATING TOOLBAR CONTROLS             */}
         {/* =================================================== */}
-        <div className="absolute top-4 right-4 z-10 flex flex-col bg-white/90 backdrop-blur-md p-1.5 rounded-2xl shadow-xl border border-slate-200/80 gap-1 text-slate-700">
+        <div className="absolute top-4 right-4 z-10 flex max-h-[calc(100%_-_1.5rem)] flex-col gap-0.5 overflow-y-auto rounded-xl border border-slate-200/80 bg-white/90 p-1 text-slate-700 shadow-xl backdrop-blur-md">
           <button
             onClick={() => toggleTool("cluster")}
-            className={`p-2 rounded-xl transition-colors ${toolToggles.cluster ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
+            className={`rounded-lg p-1.5 transition-colors ${toolToggles.cluster ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
             title="Cluster Enable/Disable"
           >
-            <Grid size={18} />
+            <Grid size={16} />
           </button>
           <button
             onClick={() => toggleTool("objects")}
-            className={`p-2 rounded-xl transition-colors ${toolToggles.objects ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
+            className={`rounded-lg p-1.5 transition-colors ${toolToggles.objects ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
             title="Object Enable/Disable"
           >
-            <MapPin size={18} />
+            <MapPin size={16} />
           </button>
           <button
             onClick={() => toggleTool("nameSpeed")}
-            className={`p-2 rounded-xl transition-colors ${toolToggles.nameSpeed ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
+            className={`rounded-lg p-1.5 transition-colors ${toolToggles.nameSpeed ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
             title="Object Name & Speed"
           >
-            <Type size={18} />
+            <Type size={16} />
           </button>
           <button
             onClick={() => toggleTool("geofence")}
-            className={`p-2 rounded-xl transition-colors ${toolToggles.geofence ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
+            className={`rounded-lg p-1.5 transition-colors ${toolToggles.geofence ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
             title="Geofence Enable/Disable"
           >
-            <Globe size={18} />
+            <Globe size={16} />
           </button>
           <button
             onClick={() => toggleTool("route")}
-            className={`p-2 rounded-xl transition-colors ${toolToggles.route ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
+            className={`rounded-lg p-1.5 transition-colors ${toolToggles.route ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
             title="Route Enable/Disable"
           >
-            <RouteIcon size={18} />
+            <RouteIcon size={16} />
           </button>
           <button
             onClick={() => toggleTool("tails")}
-            className={`p-2 rounded-xl transition-colors ${toolToggles.tails ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
+            className={`rounded-lg p-1.5 transition-colors ${toolToggles.tails ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
             title="Tails Enable/Disable"
           >
-            <Activity size={18} />
+            <Activity size={16} />
           </button>
           <button
             onClick={() => toggleTool("ruler")}
-            className={`p-2 rounded-xl transition-colors ${toolToggles.ruler ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
+            className={`rounded-lg p-1.5 transition-colors ${toolToggles.ruler ? "bg-sky-100 text-sky-600" : "hover:bg-sky-50 hover:text-sky-600"}`}
             title="Ruler Enable/Disable"
           >
-            <Ruler size={18} />
+            <Ruler size={16} />
           </button>
-          <div className="border-t border-slate-200 my-1" />
+          <div className="my-0.5 border-t border-slate-200" />
           <button
-            className="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-xl transition-colors"
+            className="rounded-lg p-1.5 transition-colors hover:bg-sky-50 hover:text-sky-600"
             title="Fullscreen"
           >
-            <Maximize2 size={18} />
+            <Maximize2 size={16} />
           </button>
           <button
-            className="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-xl transition-colors"
+            className="rounded-lg p-1.5 transition-colors hover:bg-sky-50 hover:text-sky-600"
             title="Compass"
           >
-            <Compass size={18} />
+            <Compass size={16} />
           </button>
           <button
-            className="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-xl transition-colors"
+            className="rounded-lg p-1.5 transition-colors hover:bg-sky-50 hover:text-sky-600"
             title="Layers"
           >
-            <Layers size={18} />
+            <Layers size={16} />
           </button>
-          <div className="border-t border-slate-200 my-1" />
+          <div className="my-0.5 border-t border-slate-200" />
           <button
-            className="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-xl transition-colors"
+            className="rounded-lg p-1.5 transition-colors hover:bg-sky-50 hover:text-sky-600"
             title="Zoom In"
           >
-            <ZoomIn size={18} />
+            <ZoomIn size={16} />
           </button>
           <button
-            className="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-xl transition-colors"
+            className="rounded-lg p-1.5 transition-colors hover:bg-sky-50 hover:text-sky-600"
             title="Zoom Out"
           >
-            <ZoomOut size={18} />
+            <ZoomOut size={16} />
           </button>
         </div>
       </div>
 
       {/* =================================================== */}
-      {/* 4. BOTTOM TELEMETRY & INSIGHTS PANEL                */}
+      {/* 4. SELECTED VEHICLE DETAILS                         */}
       {/* =================================================== */}
-      <div className="relative z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-2xl p-4 shrink-0">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-          <div className="flex items-center gap-3">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${selectedVehicle.speed > 0 ? "bg-emerald-500" : "bg-amber-500"}`}
-            />
-            <span className="font-bold text-sm text-slate-800">
-              LIVE TELEMETRY & INSIGHTS — {selectedVehicle.name.toUpperCase()}
-            </span>
-          </div>
-          <button
-            onClick={() => setIsBottomPanelOpen(!isBottomPanelOpen)}
-            className="text-slate-400 hover:text-slate-600 text-xs font-semibold flex items-center gap-1"
-          >
-            <ChevronLeft
-              size={16}
-              className={`transform transition-transform ${isBottomPanelOpen ? "-rotate-90" : "rotate-90"}`}
-            />
-          </button>
-        </div>
-
-        {isBottomPanelOpen && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
-            {/* Location Card */}
-            <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/60 flex flex-col gap-1.5">
-              <div className="font-semibold text-slate-700 flex items-center gap-1.5 border-b border-slate-200/50 pb-1">
-                <MapPin size={13} className="text-sky-600" /> Location
-              </div>
-              <div className="text-slate-600 truncate">
-                <span className="font-medium text-slate-500">Address:</span>{" "}
-                {selectedVehicle.address}
-              </div>
-              <div className="text-slate-600">
-                <span className="font-medium text-slate-500">Time:</span>{" "}
-                {selectedVehicle.lastUpdate}
-              </div>
-              <div className="text-slate-600">
-                <span className="font-medium text-slate-500">Driver:</span> Not
-                Assigned
-              </div>
-            </div>
-
-            {/* Sensors Card */}
-            <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/60 flex flex-col gap-1.5">
-              <div className="font-semibold text-slate-700 flex items-center gap-1.5 border-b border-slate-200/50 pb-1">
-                <Wrench size={13} className="text-emerald-600" /> Sensors
-              </div>
-              <div className="flex justify-between text-slate-600">
-                <span className="font-medium text-slate-500">Speed:</span>{" "}
-                <span className="font-mono font-semibold">
-                  {selectedVehicle.speed} kph
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600">
-                <span className="font-medium text-slate-500">Odometer:</span>{" "}
-                <span className="font-mono">{selectedVehicle.distance}</span>
-              </div>
-              <div className="flex justify-between text-slate-600">
-                <span className="font-medium text-slate-500">Ignition:</span>{" "}
-                <span
-                  className={`font-semibold ${selectedVehicle.ignition === "On" ? "text-emerald-600" : "text-slate-400"}`}
-                >
-                  {selectedVehicle.ignition}
-                </span>
-              </div>
-            </div>
-
-            {/* Services Card */}
-            <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/60 flex flex-col justify-between">
-              <div>
-                <div className="font-semibold text-slate-700 flex items-center gap-1.5 border-b border-slate-200/50 pb-1 mb-2">
-                  <Wrench size={13} className="text-amber-600" /> Services
+      {selectedVehicle && (
+        <section
+          aria-label={`${selectedVehicle.name} details`}
+          className={`absolute bottom-3 z-20 max-w-2xl rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur-md transition-all duration-300 sm:p-4 ${
+            isLeftPanelOpen
+              ? "left-3 right-3 sm:left-[calc(16rem_+_1.5rem)] lg:left-[calc(18rem_+_1.5rem)]"
+              : "left-16 right-3"
+          }`}
+        >
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <MapPin size={17} />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate font-bold text-sm text-slate-800">
+                  {selectedVehicle.name}
                 </div>
-                <div className="text-slate-400 text-center py-2">
-                  No active service tasks
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      selectedVehicle.speed > 0
+                        ? "bg-emerald-500"
+                        : selectedVehicle.status === "offline"
+                          ? "bg-slate-400"
+                          : "bg-amber-500"
+                    }`}
+                  />
+                  <span
+                    className={
+                      selectedVehicle.speed > 0
+                        ? "text-emerald-700"
+                        : selectedVehicle.status === "offline"
+                          ? "text-slate-500"
+                          : "text-amber-700"
+                    }
+                  >
+                    {selectedVehicle.speed > 0
+                      ? "Moving"
+                      : selectedVehicle.status === "offline"
+                        ? "Offline"
+                        : "Idle"}
+                  </span>
+                  <span className="text-slate-400">·</span>
+                  <span className="truncate text-slate-500">
+                    {selectedVehicle.address}
+                  </span>
                 </div>
               </div>
-              <button className="w-full py-1.5 bg-white border border-sky-300 text-sky-600 rounded-lg font-medium hover:bg-sky-50 transition-colors shadow-sm">
-                + Add service
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                onClick={() => setIsBottomPanelOpen(!isBottomPanelOpen)}
+                aria-label={
+                  isBottomPanelOpen
+                    ? "Collapse vehicle information"
+                    : "Expand vehicle information"
+                }
+                aria-expanded={isBottomPanelOpen}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+              >
+                <ChevronLeft
+                  size={16}
+                  className={`transform transition-transform ${isBottomPanelOpen ? "-rotate-90" : "rotate-90"}`}
+                />
+              </button>
+              <button
+                onClick={() => setSelectedVehicleId(null)}
+                aria-label="Close vehicle information"
+                title="Close vehicle information"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
+              >
+                <X size={16} />
               </button>
             </div>
+          </div>
 
-            {/* Camera / Media Card */}
-            <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/60 flex flex-col justify-between">
-              <div>
-                <div className="font-semibold text-slate-700 flex items-center gap-1.5 border-b border-slate-200/50 pb-1 mb-2">
-                  <Video size={13} className="text-indigo-600" /> Dash Cam
+          {isBottomPanelOpen && (
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 sm:grid-cols-4">
+              <div className="min-w-0 rounded-lg bg-slate-50 px-2.5 py-2">
+                <div className="text-[10px] font-medium text-slate-400">
+                  Last update
                 </div>
-                <div className="text-slate-400 text-center py-3">
-                  Dash cam model unlinked
+                <div className="truncate text-xs font-semibold text-slate-700">
+                  {selectedVehicle.lastUpdate}
+                </div>
+              </div>
+              <div className="min-w-0 rounded-lg bg-slate-50 px-2.5 py-2">
+                <div className="text-[10px] font-medium text-slate-400">
+                  Speed
+                </div>
+                <div className="truncate text-xs font-semibold text-slate-700">
+                  {selectedVehicle.speed} kph
+                </div>
+              </div>
+              <div className="min-w-0 rounded-lg bg-slate-50 px-2.5 py-2">
+                <div className="text-[10px] font-medium text-slate-400">
+                  Odometer
+                </div>
+                <div className="truncate text-xs font-semibold text-slate-700">
+                  {selectedVehicle.distance}
+                </div>
+              </div>
+              <div className="min-w-0 rounded-lg bg-slate-50 px-2.5 py-2">
+                <div className="text-[10px] font-medium text-slate-400">
+                  Ignition
+                </div>
+                <div
+                  className={`truncate text-xs font-semibold ${
+                    selectedVehicle.ignition === "On"
+                      ? "text-emerald-700"
+                      : "text-slate-500"
+                  }`}
+                >
+                  {selectedVehicle.ignition}
                 </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

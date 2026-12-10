@@ -1,6 +1,7 @@
 /* Base Layout Styles */
 .vts-app-wrapper {
   display: flex;
+  flex-direction: column;
   height: 100vh;
   width: 100vw;
   overflow: hidden;
@@ -28,7 +29,7 @@
 /* Fullscreen VTS Layout Transitions */
 .vts-app-wrapper.is-fullscreen aside,
 .vts-app-wrapper.is-fullscreen .vts-sidebar {
-  margin-left: -16rem !important;
+  transform: translateY(-100%);
   opacity: 0;
   pointer-events: none;
   transition: all 0.3s ease-in-out;
