@@ -25,7 +25,9 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1 w-full min-h-0 min-w-0 overflow-y-auto flex flex-col">
         {/* Dashboard View */}
-        {activeTab === "dashboard" && <Dashboard />}
+        {activeTab === "dashboard" && (
+          <Dashboard setActiveTab={setActiveTab} />
+        )}
 
         {/* Live Track Map View */}
         {activeTab === "live-track" && <LiveMap />}

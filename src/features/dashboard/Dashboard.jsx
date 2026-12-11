@@ -1,404 +1,596 @@
-import { Info, MapPin, Truck, X } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  Bell,
+  CalendarDays,
+  CarFront,
+  CheckCircle2,
+  Clock3,
+  MapPin,
+  Navigation,
+  Pause,
+  Radio,
+  Signal,
+  Truck,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
-export default function Dashboard() {
-  // Selected metric card filter for modal vehicle view
+const vehicles = [
+  {
+    id: 1,
+    name: "Toyota Hiace",
+    plateNumber: "DHK-11-2344",
+    status: "MOVING",
+    speed: "55 km/h",
+    location: "Gulshan-2, Dhaka",
+    driver: "Rahim Uddin",
+    lastUpdate: "Just now",
+  },
+  {
+    id: 2,
+    name: "Tata Pickup",
+    plateNumber: "CTG-12-9812",
+    status: "ENGINE OFF",
+    speed: "0 km/h",
+    location: "Agrabad, Chattogram",
+    driver: "Karim Mia",
+    lastUpdate: "5 mins ago",
+  },
+  {
+    id: 3,
+    name: "Mitsubishi Canter",
+    plateNumber: "SYL-22-4411",
+    status: "OFFLINE",
+    speed: "—",
+    location: "Sylhet Bypass",
+    driver: "Tanvir Ahmed",
+    lastUpdate: "2 hours ago",
+  },
+];
+
+const weeklyDistance = [
+  { day: "Mon", value: 8.4 },
+  { day: "Tue", value: 12.6 },
+  { day: "Wed", value: 6 },
+  { day: "Thu", value: 15.2 },
+  { day: "Fri", value: 9.7 },
+  { day: "Sat", value: 21.1 },
+  { day: "Sun", value: 16.6 },
+];
+
+const statusStyles = {
+  MOVING: "bg-emerald-50 text-emerald-700 ring-emerald-600/15",
+  "ENGINE OFF": "bg-amber-50 text-amber-700 ring-amber-600/15",
+  OFFLINE: "bg-rose-50 text-rose-700 ring-rose-600/15",
+};
+
+function getStatusIcon(status) {
+  if (status === "MOVING") return Navigation;
+  if (status === "ENGINE OFF") return Pause;
+  return Signal;
+}
+
+export default function Dashboard({ setActiveTab }) {
   const [activeModalFilter, setActiveModalFilter] = useState(null);
+  const today = new Intl.DateTimeFormat("en", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
 
-  // Active tooltip tracking state on "i" icon hover
-  const [activeTooltip, setActiveTooltip] = useState(null);
+  useEffect(() => {
+    if (!activeModalFilter) return undefined;
 
-  // Sample telemetry vehicle list mapped to each status category
-  const [vehicles] = useState([
-    {
-      id: 1,
-      name: "Toyota Hiace",
-      plateNumber: "DHK-11-2344",
-      status: "MOVING",
-      speed: "55 km/h",
-      location: "Gulshan-2, Dhaka",
-      driver: "Rahim Uddin",
-      lastUpdate: "Just now",
-    },
-    {
-      id: 2,
-      name: "Tata Pickup",
-      plateNumber: "CTG-12-9812",
-      status: "ENGINE OFF",
-      speed: "0 km/h",
-      location: "Agrabad, Chattogram",
-      driver: "Karim Mia",
-      lastUpdate: "5 mins ago",
-    },
-    {
-      id: 3,
-      name: "Mitsubishi Canter",
-      plateNumber: "SYL-22-4411",
-      status: "OFFLINE",
-      speed: "-",
-      location: "Sylhet Bypass",
-      driver: "Tanvir Ahmed",
-      lastUpdate: "2 hours ago",
-    },
-  ]);
+    function handleKeyDown(event) {
+      if (event.key === "Escape") setActiveModalFilter(null);
+    }
 
-  // Metric cards definition with status criteria, tooltips, and clickable filters
-  const metrics = [
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeModalFilter]);
+
+  const metricCards = [
     {
       id: "all",
-      label: "TOTAL OBJECTS",
+      label: "Total vehicles",
       value: vehicles.length,
-      color: "text-blue-600",
-      tooltip:
-        "Total number of active GPS devices registered under your fleet account.",
+      note: "Across your fleet",
+      icon: Truck,
+      iconStyle: "bg-blue-50 text-blue-600",
+      filter: "all",
     },
     {
       id: "MOVING",
-      label: "MOVING",
-      value: vehicles.filter((v) => v.status === "MOVING").length,
-      color: "text-emerald-600",
-      tooltip:
-        "Vehicles currently in transit with engine ON and speed greater than 0 km/h.",
+      label: "On the move",
+      value: vehicles.filter((vehicle) => vehicle.status === "MOVING").length,
+      note: "Currently in transit",
+      icon: Navigation,
+      iconStyle: "bg-emerald-50 text-emerald-600",
+      filter: "MOVING",
     },
     {
       id: "ENGINE OFF",
-      label: "ENGINE OFF",
-      value: vehicles.filter((v) => v.status === "ENGINE OFF").length,
-      color: "text-amber-500",
-      tooltip: "Vehicles parked safely with engine ignition switched OFF.",
+      label: "Parked",
+      value: vehicles.filter((vehicle) => vehicle.status === "ENGINE OFF").length,
+      note: "Engine switched off",
+      icon: Pause,
+      iconStyle: "bg-amber-50 text-amber-600",
+      filter: "ENGINE OFF",
     },
     {
       id: "OFFLINE",
-      label: "OFFLINE",
-      value: vehicles.filter((v) => v.status === "OFFLINE").length,
-      color: "text-orange-500",
-      tooltip:
-        "Vehicles with lost cellular or GPS satellite connection for over 1 hour.",
-    },
-    {
-      id: "alarms",
-      label: "ALARMS TODAY",
-      value: "2",
-      color: "text-rose-600",
-      tooltip:
-        "Count of critical safety or geofence violation alerts triggered today.",
-    },
-    {
-      id: "mileage",
-      label: "TODAY MILEAGE",
-      value: "62.1 KM",
-      color: "text-blue-600",
-      tooltip:
-        "Aggregated total distance traveled across all fleet units today.",
+      label: "Offline",
+      value: vehicles.filter((vehicle) => vehicle.status === "OFFLINE").length,
+      note: "Needs attention",
+      icon: Radio,
+      iconStyle: "bg-rose-50 text-rose-600",
+      filter: "OFFLINE",
     },
   ];
 
-  // Filter vehicles dynamically based on clicked card category
   const modalVehicles =
     activeModalFilter === "all"
       ? vehicles
-      : vehicles.filter((v) => v.status === activeModalFilter);
+      : vehicles.filter((vehicle) => vehicle.status === activeModalFilter);
+
+  const navigateTo = (tab) => {
+    if (setActiveTab) setActiveTab(tab);
+  };
 
   return (
-    <div className="flex-1 p-6 bg-gray-50 overflow-y-auto h-full w-full space-y-6">
-      {/* Dashboard Heading */}
-      <div className="pb-2">
-        <h1 className="text-xl font-bold text-gray-800">Dashboard View</h1>
-      </div>
+    <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50">
+      <div className="mx-auto w-full max-w-[1440px] space-y-6 p-4 sm:p-6 lg:p-8">
+        <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+              Fleet overview
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Good to see you
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Here&apos;s what&apos;s happening with your fleet today.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 shadow-sm">
+              <CalendarDays size={16} className="text-slate-400" />
+              {today}
+            </div>
+            <button
+              type="button"
+              onClick={() => navigateTo("live-track")}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700"
+            >
+              <MapPin size={16} />
+              Live tracking
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        </header>
 
-      {/* Clickable Metrics Cards Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {metrics.map((item, index) => (
-          <div
-            key={index}
-            onClick={() =>
-              ["all", "MOVING", "ENGINE OFF", "OFFLINE"].includes(item.id) &&
-              setActiveModalFilter(item.id)
-            }
-            className={`bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col justify-between h-24 relative transition-all duration-200 ${
-              ["all", "MOVING", "ENGINE OFF", "OFFLINE"].includes(item.id)
-                ? "cursor-pointer hover:border-blue-400 hover:shadow-md"
-                : ""
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-gray-400 tracking-wider uppercase">
-                {item.label}
-              </span>
-
-              {/* "i" Icon with Automatic Hover Tooltip */}
-              <div
-                className="relative"
-                onMouseEnter={(e) => {
-                  e.stopPropagation();
-                  setActiveTooltip(item.id);
-                }}
-                onMouseLeave={(e) => {
-                  e.stopPropagation();
-                  setActiveTooltip(null);
-                }}
+        <section
+          aria-label="Fleet summary"
+          className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+        >
+          {metricCards.map((metric) => {
+            const Icon = metric.icon;
+            return (
+              <button
+                key={metric.id}
+                type="button"
+                onClick={() => setActiveModalFilter(metric.filter)}
+                aria-label={`View ${metric.label.toLowerCase()} vehicles`}
+                className="group flex min-h-24 items-center justify-between rounded-xl border border-slate-200/80 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
               >
-                <Info
-                  size={13}
-                  className="text-gray-400 hover:text-blue-600 transition-colors cursor-help"
-                />
+                <div>
+                  <p className="text-xs font-medium text-slate-500 sm:text-sm">
+                    {metric.label}
+                  </p>
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                    {metric.value}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
+                    {metric.note}
+                  </p>
+                </div>
+                <span
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-10 sm:w-10 ${metric.iconStyle}`}
+                >
+                  <Icon size={18} strokeWidth={1.9} />
+                </span>
+              </button>
+            );
+          })}
+        </section>
 
-                {activeTooltip === item.id && (
-                  <div className="absolute right-0 top-5 w-48 bg-gray-900 text-white text-[11px] leading-snug p-2.5 rounded-lg shadow-xl z-30 pointer-events-none">
-                    <div className="font-bold text-blue-300 mb-0.5">
-                      {item.label}
-                    </div>
-                    {item.tooltip}
-                  </div>
-                )}
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.9fr)]">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Distance traveled
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Fleet mileage over the last 7 days
+                </p>
+              </div>
+              <div className="rounded-xl bg-blue-50 px-3 py-2">
+                <p className="text-[11px] font-medium text-blue-600">
+                  This week
+                </p>
+                <p className="mt-0.5 text-lg font-bold leading-none text-slate-900">
+                  89.6{" "}
+                  <span className="text-xs font-semibold text-slate-500">
+                    km
+                  </span>
+                </p>
               </div>
             </div>
 
-            <div className={`text-2xl font-bold ${item.color}`}>
-              {item.value}
+            <div className="mt-6 grid grid-cols-[32px_minmax(0,1fr)] gap-2">
+              <div className="flex h-48 flex-col justify-between pb-5 text-[10px] font-medium text-slate-400">
+                <span>24 km</span>
+                <span>16 km</span>
+                <span>8 km</span>
+                <span>0 km</span>
+              </div>
+              <div className="relative h-48">
+                <div className="absolute inset-0 flex flex-col justify-between pb-5">
+                  {[0, 1, 2, 3].map((line) => (
+                    <div
+                      key={line}
+                      className="border-t border-dashed border-slate-100"
+                    />
+                  ))}
+                </div>
+                <svg
+                  className="absolute inset-0 h-[calc(100%-20px)] w-full overflow-visible"
+                  viewBox="0 0 700 180"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Weekly distance chart: Monday through Sunday"
+                >
+                  <defs>
+                    <linearGradient id="distanceFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.2" />
+                      <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 0 117 C 45 110, 55 95, 116 86 S 175 130, 233 135 S 292 69, 350 66 S 410 112, 466 107 S 525 30, 583 24 S 645 65, 700 54 L 700 180 L 0 180 Z"
+                    fill="url(#distanceFill)"
+                  />
+                  <path
+                    d="M 0 117 C 45 110, 55 95, 116 86 S 175 130, 233 135 S 292 69, 350 66 S 410 112, 466 107 S 525 30, 583 24 S 645 65, 700 54"
+                    fill="none"
+                    stroke="#3b82f6"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  {[0, 116, 233, 350, 466, 583, 700].map((x, index) => {
+                    const y = [117, 86, 135, 66, 107, 24, 54][index];
+                    return (
+                      <circle
+                        key={x}
+                        cx={x}
+                        cy={y}
+                        r="4"
+                        fill="white"
+                        stroke="#3b82f6"
+                        strokeWidth="2"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    );
+                  })}
+                </svg>
+                <div className="absolute inset-x-0 bottom-0 flex justify-between text-[11px] font-medium text-slate-400">
+                  {weeklyDistance.map(({ day }) => (
+                    <span key={day}>{day}</span>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
 
-      {/* Weekly Distance Overview Card */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-gray-400 tracking-wider uppercase">
-            WEEKLY DISTANCE OVERVIEW
-          </span>
-          <span className="text-[11px] text-gray-400 font-medium">
-            Updated Last Friday At 12:17 AM
-          </span>
-        </div>
-
-        <div className="relative w-full h-64 pt-4">
-          <svg
-            className="w-full h-full overflow-visible"
-            viewBox="0 0 800 200"
-            preserveAspectRatio="none"
-          >
-            <defs>
-              <linearGradient id="blueGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
-
-            <line
-              x1="0"
-              y1="40"
-              x2="800"
-              y2="40"
-              stroke="#f1f5f9"
-              strokeDasharray="3 3"
-            />
-            <line
-              x1="0"
-              y1="100"
-              x2="800"
-              y2="100"
-              stroke="#f1f5f9"
-              strokeDasharray="3 3"
-            />
-            <line
-              x1="0"
-              y1="160"
-              x2="800"
-              y2="160"
-              stroke="#f1f5f9"
-              strokeDasharray="3 3"
-            />
-
-            <path
-              d="M 50 130 Q 250 140 400 135 T 600 110 T 750 40 L 750 200 L 50 200 Z"
-              fill="url(#blueGradient)"
-            />
-            <path
-              d="M 50 130 Q 250 140 400 135 T 600 110 T 750 40"
-              fill="none"
-              stroke="#3b82f6"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
-
-            <circle
-              cx="50"
-              cy="130"
-              r="4"
-              fill="#3b82f6"
-              stroke="#ffffff"
-              strokeWidth="2"
-            />
-            <circle
-              cx="400"
-              cy="135"
-              r="4"
-              fill="#3b82f6"
-              stroke="#ffffff"
-              strokeWidth="2"
-            />
-            <circle
-              cx="600"
-              cy="110"
-              r="4"
-              fill="#3b82f6"
-              stroke="#ffffff"
-              strokeWidth="2"
-            />
-            <circle
-              cx="750"
-              cy="40"
-              r="5"
-              fill="#3b82f6"
-              stroke="#ffffff"
-              strokeWidth="2"
-            />
-          </svg>
-
-          <div className="absolute left-[3%] top-[48%] bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
-            15.62
-          </div>
-          <div className="absolute left-[47%] top-[50%] bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
-            5.98
-          </div>
-          <div className="absolute left-[72%] top-[39%] bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
-            5.89
-          </div>
-          <div className="absolute right-[2.5%] top-[8%] bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
-            62.13
-          </div>
-        </div>
-
-        <div className="grid grid-cols-4 text-center pt-4 border-t border-gray-100">
-          <div>
-            <div className="text-[11px] text-gray-400">Oct 11, 2026</div>
-            <div className="text-[10px] text-gray-400 mt-1">
-              Last 7 days (KM)
-            </div>
-            <div className="text-sm font-bold text-blue-600 mt-0.5">89.62</div>
-          </div>
-          <div>
-            <div className="text-[11px] text-gray-400">Oct 12, 2026</div>
-            <div className="text-[10px] text-gray-400 mt-1">
-              Last 30 days (KM)
-            </div>
-            <div className="text-sm font-bold text-blue-600 mt-0.5">149.2</div>
-          </div>
-          <div>
-            <div className="text-[11px] text-gray-400">Oct 13, 2026</div>
-            <div className="text-[10px] text-gray-400 mt-1">
-              September, 2026 (KM)
-            </div>
-            <div className="text-sm font-bold text-blue-600 mt-0.5">177.18</div>
-          </div>
-          <div>
-            <div className="text-[11px] text-gray-400">Oct 15, 2026</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Modal: Shows Filtered Vehicle List on Card Click */}
-      {activeModalFilter && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <div className="flex items-center gap-2">
-                <Truck size={18} className="text-blue-600" />
-                <h3 className="text-base font-bold text-gray-800 uppercase tracking-wide">
-                  {activeModalFilter === "all"
-                    ? "All Registered Vehicles"
-                    : `${activeModalFilter} Vehicles`}
-                </h3>
-                <span className="px-2 py-0.5 bg-blue-50 text-blue-600 text-xs font-bold rounded-full">
-                  {modalVehicles.length} Units
-                </span>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                Total fleet distance
               </div>
               <button
+                type="button"
+                onClick={() => navigateTo("reports")}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 transition hover:text-blue-700"
+              >
+                View reports <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    Fleet pulse
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Live vehicle connectivity
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                  Live
+                </span>
+              </div>
+              <div className="mt-5 space-y-4">
+                {[
+                  {
+                    label: "Moving",
+                    value: metricCards[1].value,
+                    color: "bg-emerald-500",
+                  },
+                  {
+                    label: "Parked",
+                    value: metricCards[2].value,
+                    color: "bg-amber-400",
+                  },
+                  {
+                    label: "Offline",
+                    value: metricCards[3].value,
+                    color: "bg-rose-400",
+                  },
+                ].map((item) => (
+                  <div key={item.label}>
+                    <div className="mb-1.5 flex justify-between text-xs">
+                      <span className="font-medium text-slate-600">
+                        {item.label}
+                      </span>
+                      <span className="font-semibold text-slate-800">
+                        {item.value}{" "}
+                        <span className="font-normal text-slate-400">
+                          vehicle{item.value === 1 ? "" : "s"}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className={`h-full rounded-full ${item.color}`}
+                        style={{
+                          width: `${(item.value / vehicles.length) * 100}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-5 flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+                <CheckCircle2 size={15} className="text-emerald-500" />
+                {vehicles.length -
+                  vehicles.filter((vehicle) => vehicle.status === "OFFLINE")
+                    .length}{" "}
+                of {vehicles.length} vehicles are connected
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigateTo("alarms")}
+              className="group flex items-center justify-between rounded-2xl border border-rose-100 bg-rose-50/70 p-5 text-left transition hover:border-rose-200 hover:bg-rose-50"
+            >
+              <div className="flex items-start gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-rose-500 shadow-sm">
+                  <Bell size={18} />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-slate-900">
+                    2 alerts need review
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    Check today&apos;s fleet notifications and safety events.
+                  </p>
+                </div>
+              </div>
+              <ArrowRight
+                size={17}
+                className="shrink-0 text-rose-400 transition group-hover:translate-x-0.5"
+              />
+            </button>
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Vehicle activity
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Latest location and status updates
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveModalFilter("all")}
+              className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 transition hover:text-blue-700"
+            >
+              All vehicles <ArrowRight size={15} />
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left">
+              <thead>
+                <tr className="bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th className="px-5 py-3 sm:px-6">Vehicle</th>
+                  <th className="px-4 py-3">Driver</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Last location</th>
+                  <th className="px-5 py-3 text-right sm:px-6">Updated</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {vehicles.map((vehicle) => {
+                  const StatusIcon = getStatusIcon(vehicle.status);
+                  return (
+                    <tr
+                      key={vehicle.id}
+                      className="transition hover:bg-slate-50/70"
+                    >
+                      <td className="px-5 py-4 sm:px-6">
+                        <div className="flex items-center gap-3">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-500">
+                            <CarFront size={18} />
+                          </span>
+                          <div>
+                            <p className="text-sm font-semibold text-slate-800">
+                              {vehicle.name}
+                            </p>
+                            <p className="mt-0.5 font-mono text-[11px] text-slate-400">
+                              {vehicle.plateNumber}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-600">
+                        {vehicle.driver}
+                      </td>
+                      <td className="px-4 py-4">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset ${statusStyles[vehicle.status]}`}
+                        >
+                          <StatusIcon size={12} />
+                          {vehicle.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-1.5 text-sm text-slate-600">
+                          <MapPin
+                            size={14}
+                            className="shrink-0 text-slate-400"
+                          />
+                          {vehicle.location}
+                        </div>
+                        <p className="ml-5 mt-0.5 text-[11px] text-slate-400">
+                          {vehicle.speed}
+                        </p>
+                      </td>
+                      <td className="px-5 py-4 text-right text-xs text-slate-400 sm:px-6">
+                        <span className="inline-flex items-center justify-end gap-1">
+                          <Clock3 size={12} />
+                          {vehicle.lastUpdate}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div className="flex items-center justify-between gap-2 pb-1 text-[11px] text-slate-400">
+          <span>Fleet data is based on the latest device updates.</span>
+          <span className="inline-flex items-center gap-1">
+            <ArrowDownRight size={13} />
+            Sample data
+          </span>
+        </div>
+      </div>
+
+      {activeModalFilter && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setActiveModalFilter(null);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vehicles-dialog-title"
+            className="max-h-[85vh] w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-600">
+                  <Truck size={19} />
+                </span>
+                <div>
+                  <h2
+                    id="vehicles-dialog-title"
+                    className="text-base font-bold text-slate-900"
+                  >
+                    {activeModalFilter === "all"
+                      ? "All vehicles"
+                      : `${activeModalFilter === "MOVING" ? "Moving" : activeModalFilter === "ENGINE OFF" ? "Parked" : "Offline"} vehicles`}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {modalVehicles.length}{" "}
+                    {modalVehicles.length === 1 ? "vehicle" : "vehicles"} in
+                    this group
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
                 onClick={() => setActiveModalFilter(null)}
-                className="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-all"
+                aria-label="Close vehicle list"
+                className="grid h-9 w-9 place-items-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               >
                 <X size={18} />
               </button>
             </div>
-
-            {/* Vehicle Data Table inside Modal */}
-            <div className="overflow-x-auto max-h-80 overflow-y-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-gray-200 text-[11px] font-bold text-gray-500 bg-gray-50">
-                    <th className="py-2.5 px-3">Vehicle</th>
-                    <th className="py-2.5 px-3">Driver</th>
-                    <th className="py-2.5 px-3">Status</th>
-                    <th className="py-2.5 px-3">Location & Speed</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 text-xs">
-                  {modalVehicles.length > 0 ? (
-                    modalVehicles.map((v) => (
-                      <tr
-                        key={v.id}
-                        className="hover:bg-gray-50/80 transition-all"
+            <div className="max-h-[calc(85vh-80px)] overflow-auto p-5 sm:p-6">
+              {modalVehicles.length > 0 ? (
+                <div className="space-y-3">
+                  {modalVehicles.map((vehicle) => {
+                    const StatusIcon = getStatusIcon(vehicle.status);
+                    return (
+                      <article
+                        key={vehicle.id}
+                        className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center"
                       >
-                        <td className="py-3 px-3">
-                          <div className="font-bold text-gray-800">
-                            {v.name}
-                          </div>
-                          <div className="text-[11px] text-blue-600 font-mono">
-                            {v.plateNumber}
-                          </div>
-                        </td>
-                        <td className="py-3 px-3 text-gray-600">{v.driver}</td>
-                        <td className="py-3 px-3">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              v.status === "MOVING"
-                                ? "bg-emerald-50 text-emerald-600"
-                                : v.status === "ENGINE OFF"
-                                  ? "bg-amber-50 text-amber-600"
-                                  : "bg-orange-50 text-orange-600"
-                            }`}
-                          >
-                            {v.status}
+                        <div className="flex items-center gap-3">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-500">
+                            <CarFront size={19} />
                           </span>
-                        </td>
-                        <td className="py-3 px-3">
-                          <div className="flex items-center gap-1 text-gray-800 font-medium truncate max-w-[180px]">
-                            <MapPin
-                              size={12}
-                              className="text-gray-400 flex-shrink-0"
-                            />
-                            {v.location}
+                          <div>
+                            <p className="text-sm font-semibold text-slate-800">
+                              {vehicle.name}
+                            </p>
+                            <p className="mt-0.5 font-mono text-xs text-blue-600">
+                              {vehicle.plateNumber}
+                            </p>
                           </div>
-                          <div className="text-[11px] text-gray-400 font-mono">
-                            Speed: {v.speed}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td
-                        colSpan="4"
-                        className="py-6 text-center text-gray-400"
-                      >
-                        No vehicles found under this status.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                        </div>
+                        <div className="sm:text-right">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset ${statusStyles[vehicle.status]}`}
+                          >
+                            <StatusIcon size={12} />
+                            {vehicle.status}
+                          </span>
+                          <p className="mt-2 flex items-center gap-1 text-xs text-slate-500 sm:justify-end">
+                            <MapPin size={13} />
+                            {vehicle.location} · {vehicle.speed}
+                          </p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="py-8 text-center text-sm text-slate-500">
+                  No vehicles found in this group.
+                </p>
+              )}
             </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={() => setActiveModalFilter(null)}
-                className="px-4 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition-all"
-              >
-                Close
-              </button>
-            </div>
-          </div>
+          </section>
         </div>
       )}
     </div>

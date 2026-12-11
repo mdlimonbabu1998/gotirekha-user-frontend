@@ -4,7 +4,7 @@ A React and TypeScript fleet-management interface for viewing vehicle activity a
 
 ## Features
 
-- Fleet dashboard and live vehicle map
+- Fleet dashboard with fleet status metrics, weekly distance chart, vehicle activity, and alert shortcuts
 - Responsive top navigation with the Bahan Tracker logo and company branding
 - VMS menu for alarms, geofences, vehicles, users, and fleet administration
 - Top-bar notifications shortcut beside the Profile menu
@@ -21,6 +21,8 @@ A React and TypeScript fleet-management interface for viewing vehicle activity a
 
 ## Recent UI updates
 
+- Reshaped the dashboard into a responsive fleet overview with status summaries, weekly distance, fleet connectivity, alerts, and recent vehicle activity.
+- Added dashboard shortcuts to Live Track, Reports, and Alarms, with clickable vehicle status summaries.
 - Replaced the left-side application navigation with a responsive top navigation bar.
 - Moved Alarms and Geofences under the VMS menu.
 - Added a right-aligned Profile menu and moved Settings under its dropdown.
